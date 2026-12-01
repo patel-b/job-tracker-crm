@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div><a class="back" href="/network">← Network</a><h1>{{ p.name }}</h1>
+    <div class="sub">{{ p.role }}{% if p.linked_company %} @ <a href="/companies/{{ p.company_id }}">{{ p.linked_company }}</a>{% elif p.company_name %} @ {{ p.company_name }}{% endif %}
+      · Last contact: {{ p.last_contacted or 'never' }}{% if p.follow_up %} · Follow-up: <b class="{{ 'red-text' if p.follow_up < TODAY }}">{{ p.follow_up }}</b>{% endif %}</div></div>
+  <div>{% if p.email %}<a class="btn ghost small" href="mailto:{{ p.email }}">Email ↗</a> {% endif %}{% if p.linkedin %}<a class="btn ghost small" href="{{ p.linkedin }}" target="_blank" rel="noopener">LinkedIn ↗</a>{% endif %}</div>
+</div>
+
+{% with entries=timeline, other='company', log_label=p.name, log_person=p.id, log_company=p.company_id %}
+  {% include "_interactions.html" %}
+{% endwith %}
+
+<div class="grid two gap-top">
+  <div class="card">
+    <h2>Details</h2>
+    <div class="kv">
+      <label>Name</label>{{ edit('people', p, 'name') }}
+      <label>Role</label>{{ edit('people', p, 'role') }}
+      <label>How I know them</label>{{ edit('people', p, 'how_known') }}
+      <label>Email</label>{{ edit('people', p, 'email', 'email') }}
+      <label>Phone</label>{{ edit('people', p, 'phone', 'tel') }}
+      <label>LinkedIn</label>{{ edit('people', p, 'linkedin', 'url') }}
+      <label>Follow-up date</label>{{ edit('people', p, 'follow_up', 'date') }}
+      <label>Notes</label>{{ edit('people', p, 'notes', 'textarea') }}
+      <label>Archived?</label>
+      <select class="ed auto" data-t="people" data-id="{{ p.id }}" data-f="archived">
+        <option value="0" {{ 'selected' if not p.archived }}>No</option><option value="1" {{ 'selected' if p.archived }}>Yes — hide (nothing is deleted)</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Change log</h2>
+    <table class="hist">
+      {% for h in history %}<tr><td>{{ h.changed_at }}</td><td>{{ h.field }}</td><td>{{ (h.old_value or '')|string|truncate(40) }} → {{ (h.new_value or '')|string|truncate(60) }}</td></tr>
+      {% else %}<tr><td class="empty">No changes yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

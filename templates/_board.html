@@ -1,0 +1,23 @@
+{# Drag-and-drop pipeline board. Expects: pipeline = {status: [companies]} #}
+<div class="board-tools small"><button class="linkbtn" type="button" data-cols="show">Show all</button> · <button class="linkbtn" type="button" data-cols="hide">Hide all</button></div>
+<div class="board" id="board">
+  {% for s in STATUSES %}
+  {% set cards = pipeline.get(s, []) %}
+  <div class="col" data-status="{{ s }}">
+    <h4><span>{{ s }}</span><span class="col-count">{{ cards|length }}</span></h4>
+    <button class="linkbtn col-toggle" type="button" title="Hide or show this column's cards">Hide</button>
+    <div class="col-cards">
+      {% for c in cards %}
+      <a class="chip" href="/companies/{{ c.id }}" draggable="true" data-id="{{ c.id }}" data-name="{{ c.name }}">
+        <span class="chip-name">{{ c.name }}</span>
+        <div class="meta">
+          {% if c.roles %}{{ c.roles[:38] }}{% endif %}
+          {% if c.response %}<span class="mini" data-response="{{ c.response }}">{{ c.response }}</span>{% endif %}
+          {% if c.follow_up %}<span class="mini{{ ' late' if c.follow_up < TODAY }}">↻ {{ c.follow_up[5:] }}</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>

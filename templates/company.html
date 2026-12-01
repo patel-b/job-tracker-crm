@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div>
+    <a class="back" href="/companies">← Companies</a>
+    <h1>{{ c.name }}</h1>
+    <div class="sub"><span class="pill" data-status="{{ c.status }}">{{ c.status }}</span>
+      · Last contacted: {{ c.last_contacted or 'never' }}{% if c.job_link %} · <a href="{{ c.job_link }}" target="_blank" rel="noopener">Job posting ↗</a>{% endif %}</div>
+  </div>
+</div>
+
+{% with entries=timeline, other='person', log_label=c.name, log_person=None, log_company=c.id %}
+  {% include "_interactions.html" %}
+{% endwith %}
+
+<div class="grid two gap-top">
+  <div class="card">
+    <h2>Details</h2>
+    <div class="kv">
+      <label>Name</label>{{ edit('companies', c, 'name') }}
+      <label>Status</label><div>{{ edit('companies', c, 'status', 'status') }}</div>
+      <label>Response</label><div>{{ edit('companies', c, 'response', 'response') }}</div>
+      <label>Sector</label>{{ edit('companies', c, 'sector') }}
+      <label>Location</label>{{ edit('companies', c, 'location') }}
+      <label>Role(s)</label>{{ edit('companies', c, 'roles') }}
+      <label>Job link</label>{{ edit('companies', c, 'job_link', 'url') }}
+      <label>Source</label>{{ edit('companies', c, 'source') }}
+      <label>Date applied</label>{{ edit('companies', c, 'date_applied', 'date') }}
+      <label>Next step</label>{{ edit('companies', c, 'next_step', 'textarea') }}
+      <label>Follow-up date</label>{{ edit('companies', c, 'follow_up', 'date') }}
+      <label>Notes</label>{{ edit('companies', c, 'notes', 'textarea') }}
+      <label>Archived?</label>
+      <select class="ed auto" data-t="companies" data-id="{{ c.id }}" data-f="archived">
+        <option value="0" {{ 'selected' if not c.archived }}>No — show in lists</option>
+        <option value="1" {{ 'selected' if c.archived }}>Yes — hide (nothing is deleted)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>People here</h2>
+    <ul class="list">
+      {% for p in people %}
+      <li>
+        <span><a href="/network/{{ p.id }}">{{ p.name }}</a> <span class="muted small">{{ p.role }}</span>
+          <div class="small">{% if p.email %}<a href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %} {{ p.phone }}
+            {% if p.linkedin %}· <a href="{{ p.linkedin }}" target="_blank" rel="noopener">LinkedIn ↗</a>{% endif %}</div></span>
+        <button class="btn ghost small grow" data-log="{{ p.name }} @ {{ c.name }}" data-person="{{ p.id }}" data-company="{{ c.id }}">+ Log</button>
+      </li>
+      {% else %}<li class="empty">No one linked yet. Add people on the Network page.</li>{% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>To-dos</h2>
+    <ul class="list">
+      {% for t in todos %}
+      <li class="{{ 'done' if t.done }}">
+        <input type="checkbox" class="ed" data-t="todos" data-id="{{ t.id }}" data-f="done" {{ 'checked' if t.done }}>
+        <span class="date">{{ t.due_date or '' }}</span><span>{{ t.title }}</span>
+      </li>
+      {% else %}<li class="empty">None.</li>{% endfor %}
+    </ul>
+    <form class="add-form gap-top" data-create="todos">
+      <input type="hidden" name="company_id" value="{{ c.id }}">
+      <input name="title" placeholder="New to-do" required>
+      <input type="date" name="due_date">
+      <button class="btn small">Add</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Change log</h2>
+    <table class="hist">
+      {% for h in history %}<tr><td>{{ h.changed_at }}</td><td>{{ h.field }}</td><td>{{ (h.old_value or '')|string|truncate(40) }} → {{ (h.new_value or '')|string|truncate(60) }}</td></tr>
+      {% else %}<tr><td class="empty">No changes yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

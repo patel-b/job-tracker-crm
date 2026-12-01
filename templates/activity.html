@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Recent Activity{% endblock %}
+{% block body %}
+<div class="page-head"><div><h1>Recent Activity</h1>
+  <div class="sub">Everything you've logged, newest first: calls, emails, messages, meetings and replies.</div></div>
+  <div class="small muted"><span id="count">{{ rows|length }}</span> entries</div>
+</div>
+<div class="toolbar"><input type="search" id="search" placeholder="Search people, companies, notes…"></div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Date</th><th>Type</th><th>Direction</th><th>With</th><th>Company</th><th>Notes</th><th>Next steps</th></tr></thead>
+  <tbody>
+  {% for i in rows %}
+  <tr data-row>
+    <td class="ro">{{ i.date }}</td>
+    <td class="ro"><span class="kind-pill">{{ i.kind }}</span></td>
+    <td class="ro">{{ DIRECTIONS.get(i.direction, '—') }}</td>
+    <td class="ro">{% if i.person_id %}<a href="/network/{{ i.person_id }}">{{ i.person }}</a>{% else %}—{% endif %}</td>
+    <td class="ro">{% if i.company_id %}<a href="/companies/{{ i.company_id }}">{{ i.company }}</a>{% else %}—{% endif %}</td>
+    <td class="text">{{ i.summary }}</td>
+    <td class="text muted">{{ i.next_steps or '' }}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="empty">Nothing logged yet. Use Quick Log or “+ Log” on a person or company.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Outreach Stats{% endblock %}
+{% block body %}
+<div class="page-head"><div><h1>Outreach Stats</h1>
+  <div class="sub">Which outreach works, how many touches it takes, and when people reply. Built from every interaction that has a Direction.</div></div></div>
+
+<div class="kpis">
+  <div class="kpi"><b>{{ k.n_out }}</b><span>Outreach touches sent</span></div>
+  <div class="kpi"><b>{{ k.n_replies }}</b><span>Replies & meetings</span></div>
+  <div class="kpi good"><b>{{ (k.reply_rate ~ '%') if k.reply_rate is not none else '—' }}</b><span>Outreach that got a reply</span></div>
+  <div class="kpi"><b>{{ k.avg_touches if k.avg_touches is not none else '—' }}</b><span>Avg touches before a reply</span></div>
+  <div class="kpi"><b>{{ k.median_days if k.median_days is not none else '—' }}</b><span>Median days to reply</span></div>
+  <div class="kpi"><b>{{ k.waiting }}</b><span>People still waiting on</span></div>
+</div>
+
+{% if k.n_out == 0 %}
+<div class="card gap-bottom">
+  <h2>Start collecting data</h2>
+  <p>These stats fill in as you log outreach. When you click <b>+ Log call / interaction</b>, pick a <b>Direction</b>:</p>
+  <ul>
+    <li><b>I reached out</b>: an email, call, voicemail, LinkedIn message or text you sent.</li>
+    <li><b>They replied / reached out</b>: any response, including a rejection.</li>
+    <li><b>Meeting / call held</b>: a conversation that actually happened (it counts as a reply).</li>
+  </ul>
+  <p class="muted small">Quick Log and the LinkedIn outreach skill fill in the direction for you.
+  {% if k.unlabelled %} You have {{ k.unlabelled }} earlier entries with no direction. Set it in the Direction column on a person's page and they'll be counted.{% endif %}</p>
+</div>
+{% endif %}
+
+<div class="grid two">
+  <div class="card">
+    <h2>Reply rate by method</h2>
+    <p class="small muted">Of the touches sent by each method, how many were the last touch before a reply.</p>
+    {% if k.channels %}
+      <div class="bars">
+      {% for r in k.channels %}
+      <div class="bar-row" title="{{ r.name }}: {{ r.replies }} replies from {{ r.sent }} touches">
+        <span class="bar-label">{{ r.name }}</span>
+        <span class="bar-track"><span class="bar-fill" style="width: {{ r.rate or 0 }}%"></span></span>
+        <span class="bar-val">{{ r.rate }}% <span class="muted">({{ r.replies }}/{{ r.sent }})</span></span>
+      </div>
+      {% endfor %}
+      </div>
+    {% else %}<p class="empty">No outreach logged yet.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>How many touches it takes</h2>
+    <p class="small muted">Of the people who got a 1st, 2nd, 3rd… touch, how many replied right after that one.</p>
+    {% if k.touches %}
+      <div class="bars">
+      {% for r in k.touches %}
+      <div class="bar-row" title="{{ r.name }}: {{ r.replies }} of {{ r.reached }} replied after this touch">
+        <span class="bar-label">{{ r.name }}</span>
+        <span class="bar-track"><span class="bar-fill" style="width: {{ r.rate or 0 }}%"></span></span>
+        <span class="bar-val">{{ r.rate }}% <span class="muted">({{ r.replies }}/{{ r.reached }})</span></span>
+      </div>
+      {% endfor %}
+      </div>
+    {% else %}<p class="empty">No outreach logged yet.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Which order works</h2>
+    <p class="small muted">The sequences of touches that led to a reply, most common first.</p>
+    {% if k.sequences %}
+    <table class="hist">
+      <tr><th>Sequence</th><th class="num">Got a reply</th></tr>
+      {% for s in k.sequences %}<tr><td>{{ s.name }}</td><td class="num">{{ s.won }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="empty">No replies logged yet.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Replies by day of the week</h2>
+    <p class="small muted">The day replies arrived. Hover a row for that day's send count and reply rate.</p>
+    {% set maxr = (k.weekdays|map(attribute='replies')|max) or 0 %}
+    <div class="bars">
+    {% for r in k.weekdays %}
+    <div class="bar-row" title="{{ r.name }}: {{ r.replies }} replies received · {{ r.sent }} touches sent{% if r.rate is not none %} · {{ r.rate }}% of touches sent this day got a reply{% endif %}">
+      <span class="bar-label">{{ r.name }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: {{ (100 * r.replies / maxr) if maxr else 0 }}%"></span></span>
+      <span class="bar-val">{{ r.replies }} <span class="muted">· sent {{ r.sent }}{% if r.rate is not none %} · {{ r.rate }}%{% endif %}</span></span>
+    </div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

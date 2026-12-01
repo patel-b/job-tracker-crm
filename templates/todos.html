@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}To-Dos{% endblock %}
+{% block body %}
+{% set CAT_COLORS = {'Meeting & Interview Prep': 'purple', 'Emails & Follow-ups': 'blue', 'Research': 'amber', 'Other': 'gray'} %}
+<div class="page-head"><div><h1>To-Dos</h1>
+  <div class="sub"><span id="active-count">{{ active_total }}</span> active · <a class="pending-link" href="/pending">{{ pending }} pending</a></div></div></div>
+
+<div class="tabs">
+  <button class="tab on" data-tab="active" type="button">Active <span class="badge" id="active-badge">{{ active_total }}</span></button>
+  <button class="tab" data-tab="done" type="button">Done <span class="badge muted-badge">{{ done|length }}</span></button>
+</div>
+
+<div class="tab-pane" id="tab-active">
+  <div class="todo-board">
+    {% for cat in TODO_CATEGORIES %}
+    {% set items = groups.get(cat, []) %}
+    <div class="todo-col" data-cat="{{ cat }}">
+      <div class="todo-col-head tc-{{ CAT_COLORS[cat] }}"><span class="dot"></span>{{ cat }} <span class="todo-count">{{ items|length }}</span></div>
+      <div class="todo-items">
+        {% for t in items %}
+        <div class="todo-item" draggable="true" data-id="{{ t.id }}">
+          <button class="todo-check" type="button" title="Mark done" data-id="{{ t.id }}"></button>
+          <div class="todo-body">
+            <textarea class="ed todo-title" rows="1" data-t="todos" data-id="{{ t.id }}" data-f="title">{{ t.title }}</textarea>
+            {% if t.company %}<a class="todo-co" href="/companies/{{ t.company_id }}">{{ t.company }}</a>{% endif %}
+            <input class="ed todo-date{{ ' late' if t.due_date and t.due_date < TODAY }}{{ ' none' if not t.due_date }}" type="date" data-t="todos" data-id="{{ t.id }}" data-f="due_date" value="{{ t.due_date or '' }}" title="Due date">
+          </div>
+          <span class="todo-grip" title="Drag to another column">⠿</span>
+          <button class="todo-x" type="button" title="Remove (kept in history)" data-id="{{ t.id }}">×</button>
+        </div>
+        {% endfor %}
+        <div class="todo-empty"{% if items %} hidden{% endif %}>Nothing here yet.</div>
+      </div>
+      <form class="todo-add" data-create="todos" data-cat="{{ cat }}">
+        <input name="title" placeholder="+ Add task…" required autocomplete="off">
+        <div class="todo-add-row">
+          <input type="date" name="due_date">
+          <select name="company_id"><option value="">— Company —</option>{% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+          <button class="btn small">Add</button>
+        </div>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="tab-pane" id="tab-done" hidden>
+  <div class="card">
+    {% for t in done %}
+    <div class="todo-done-row">
+      <button class="todo-check checked" type="button" title="Mark not done (reopen)" data-id="{{ t.id }}" data-reopen="1"></button>
+      <span class="todo-done-title">{{ t.title }}</span>
+      <span class="small muted">{{ t.category }}{% if t.company %} · {{ t.company }}{% endif %}</span>
+      <span class="small muted push">done {{ (t.done_at or '')[:10] }}</span>
+    </div>
+    {% else %}<p class="empty">Nothing finished yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

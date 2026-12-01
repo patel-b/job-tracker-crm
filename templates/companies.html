@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div><h1>Companies</h1><div class="sub"><span id="count">{{ rows|length }}</span> companies · click any cell to edit, it saves automatically</div></div>
+  <a class="small" href="?archived={{ '0' if show_archived else '1' }}">{{ 'Back to active' if show_archived else 'Show archived' }}</a>
+</div>
+
+<details class="add">
+  <summary>+ Add a company</summary>
+  <form class="add-form" data-create="companies">
+    <input name="name" placeholder="Company name" required>
+    <select name="status">{% for s in STATUSES %}<option>{{ s }}</option>{% endfor %}</select>
+    <input name="sector" placeholder="Sector (e.g. SaaS)">
+    <input name="roles" placeholder="Role (e.g. SDR)">
+    <input name="location" placeholder="Location">
+    <button class="btn">Add</button>
+  </form>
+</details>
+
+<div class="toolbar">
+  <input type="search" id="search" placeholder="Search companies, contacts, notes…">
+  <button class="filter on" data-status="">All</button>
+  {% for s in STATUSES %}<button class="filter" data-status="{{ s }}">{{ s }}</button>{% endfor %}
+</div>
+<div class="toolbar">
+  <span class="small muted">Response</span>
+  <button class="filter on" data-response="*">Any</button>
+  {% for s in RESPONSES if s %}<button class="filter" data-response="{{ s }}">{{ s }}</button>{% endfor %}
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>Company</th><th>Status</th><th>Response</th><th>Sector</th><th>Role(s)</th><th>Contact(s)</th><th>Last contacted</th>
+    <th>Next step</th><th>Follow-up</th><th>Notes</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr data-row>
+    <td class="name"><a href="/companies/{{ r.id }}">{{ r.name }}</a>{% if r.location %}<div class="small muted">{{ r.location }}</div>{% endif %}</td>
+    <td>{{ edit('companies', r, 'status', 'status') }}</td>
+    <td>{{ edit('companies', r, 'response', 'response') }}</td>
+    <td>{{ edit('companies', r, 'sector', placeholder='—') }}</td>
+    <td>{{ edit('companies', r, 'roles', placeholder='—') }}</td>
+    <td class="ro wrap">{{ r.contacts or '—' }}</td>
+    <td class="ro">{{ r.last_contacted or '—' }}</td>
+    <td>{{ edit('companies', r, 'next_step', 'textarea', 'Next step…') }}</td>
+    <td>{{ edit('companies', r, 'follow_up', 'date') }}</td>
+    <td>{{ edit('companies', r, 'notes', 'textarea', 'Notes…') }}</td>
+    <td class="ro"><button class="btn ghost small" data-log="{{ r.name }}" data-company="{{ r.id }}">+ Log</button></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="11" class="empty">No companies yet. Add one with “+ Add a company” above, or use Quick Log.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

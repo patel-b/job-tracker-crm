@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="dash">
+<div class="page-head">
+  <div><h1>Dashboard</h1><div class="sub">{{ TODAY }}</div></div>
+  <a class="btn small" href="/quick">✎ Quick Log</a>
+</div>
+
+{# 1. Eight numbers, one row #}
+<div class="kpis">
+  <a class="kpi" href="/companies"><b>{{ stats.applied }}</b><span>Applied (all time)</span></a>
+  <a class="kpi" href="/companies"><b>{{ stats.reached }}</b><span>Reached out (all time)</span></a>
+  <a class="kpi" href="/pending"><b>{{ stats.waiting }}</b><span>Waiting on reply</span></a>
+  <a class="kpi good" href="/pipeline"><b>{{ stats.talking }}</b><span>In conversation</span></a>
+  <a class="kpi good" href="/pipeline"><b>{{ stage_counts['Interviewing'] }}</b><span>Interviewing</span></a>
+  <a class="kpi bad" href="/companies"><b>{{ stats.rejected }}</b><span>Rejected</span></a>
+  <a class="kpi {{ 'warn' if overdue }}" href="#follow-ups"><b>{{ overdue|length }}</b><span>Follow-ups overdue</span></a>
+  <a class="kpi" href="/todos"><b>{{ todos|length }}</b><span>Open to-dos</span></a>
+</div>
+
+{# 2. Three short lists #}
+<div class="dash-cards">
+  <div class="card dcard" id="follow-ups">
+    <div class="dcard-head"><h2>Follow-ups</h2><span class="small muted">overdue + next 7 days</span></div>
+    <ul class="dlist">
+      {% for f in followups[:5] %}
+      <li>
+        <span class="ddate {{ 'red' if f.date < TODAY }}">{{ 'Today' if f.date == TODAY else f.date[5:] }}</span>
+        <a class="dname" href="/{{ 'companies' if f.kind == 'company' else 'network' }}/{{ f.id }}">{{ f.name }}</a>
+        <span class="dsub">{{ f.what }}</span>
+      </li>
+      {% else %}<li class="dempty">Nothing due this week.</li>{% endfor %}
+    </ul>
+    <div class="dfoot">
+      {% if needs_fu %}<a class="dalert" href="/pending">⏰ {{ needs_fu|length }} application{{ 's' if needs_fu|length != 1 }} waiting {{ fu_days }}+ days</a>
+      {% elif followups|length > 5 %}<span class="muted">+{{ followups|length - 5 }} more</span>
+      {% else %}<span></span>{% endif %}
+      <a href="/pending">Pending →</a>
+    </div>
+    {% if auto_closed %}<div class="dnote">Auto-closed today (no reply in a long time): {{ auto_closed|map(attribute='name')|join(', ') }}</div>{% endif %}
+  </div>
+
+  <div class="card dcard">
+    <div class="dcard-head"><h2>To-Dos</h2><span class="small muted">next up</span></div>
+    <ul class="dlist">
+      {% for t in todos[:5] %}
+      <li>
+        <input type="checkbox" class="ed dcheck" data-t="todos" data-id="{{ t.id }}" data-f="done" data-reload title="Mark done">
+        <span class="dname" title="{{ t.title }}">{{ t.title }}</span>
+        <span class="ddate {{ 'red' if t.due_date and t.due_date < TODAY }}">{{ t.due_date[5:] if t.due_date else '' }}</span>
+      </li>
+      {% else %}<li class="dempty">No open to-dos.</li>{% endfor %}
+    </ul>
+    <div class="dfoot">
+      {% if todos|length > 5 %}<span class="muted">+{{ todos|length - 5 }} more</span>{% else %}<span></span>{% endif %}
+      <a href="/todos">All to-dos →</a>
+    </div>
+  </div>
+
+  <div class="card dcard">
+    <div class="dcard-head"><h2>Recent activity</h2></div>
+    <ul class="dlist">
+      {% for i in recent %}
+      <li>
+        <span class="ddate">{{ i.date[5:] }}</span>
+        <span class="dname" title="{{ i.summary }}">{{ i.person or i.company or '—' }}</span>
+        <span class="dsub">{{ i.kind }}</span>
+      </li>
+      {% else %}<li class="dempty">Nothing logged yet. Try Quick Log.</li>{% endfor %}
+    </ul>
+    <div class="dfoot"><span></span><a href="/activity">All activity →</a></div>
+  </div>
+</div>
+
+{# 3. Pipeline at a glance #}
+<a class="card pstrip" href="/pipeline" title="Open the drag-and-drop Pipeline board">
+  {% for s in STATUSES %}
+  <div class="pstage{{ ' closed' if s == 'Closed' }}" data-status="{{ s }}"><b>{{ stage_counts[s] }}</b><span>{{ s }}</span></div>
+  {% if not loop.last %}<span class="parrow">›</span>{% endif %}
+  {% endfor %}
+</a>
+</div>
+{% endblock %}

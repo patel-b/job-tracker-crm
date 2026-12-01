@@ -1,0 +1,44 @@
+{# Every interaction, newest first. Click any cell to edit (saves automatically).
+   "Delete" hides an entry; "Show deleted" brings it back with a Restore button.
+   expects: entries, other ('company' or 'person'), log_label, log_person, log_company #}
+{% set n_deleted = entries|selectattr('deleted')|list|length %}
+<div class="card ix-card">
+  <div class="ix-head">
+    <h2>Interactions <span class="muted small">({{ entries|rejectattr('deleted')|list|length }})</span></h2>
+    <div class="ix-tools">
+      {% if n_deleted %}<label class="small muted"><input type="checkbox" id="show-deleted"> Show deleted ({{ n_deleted }})</label>{% endif %}
+      <button class="btn small" data-log="{{ log_label }}" data-person="{{ log_person or '' }}" data-company="{{ log_company or '' }}">+ Log call / interaction</button>
+    </div>
+  </div>
+  <div class="table-wrap full">
+  <table class="ix-table">
+    <thead><tr><th class="w-date">Date</th><th class="w-type">Type</th><th class="w-dir">Direction</th><th>Notes</th><th>Next steps</th>
+      <th class="w-who">{{ 'Company' if other == 'company' else 'With' }}</th><th class="w-act"></th></tr></thead>
+    <tbody>
+    {% for i in entries %}
+    <tr class="ix-row{{ ' deleted' if i.deleted }}{{ ' undone' if i.undone }}" data-iid="{{ i.id }}">
+      <td><input class="ed" type="date" data-t="interactions" data-id="{{ i.id }}" data-f="date" value="{{ i.date }}">
+        {% if i.undone %}<div class="small muted">undone (Quick Log)</div>{% endif %}</td>
+      <td><select class="ed" data-t="interactions" data-id="{{ i.id }}" data-f="kind">
+        {% if i.kind not in KINDS %}<option selected>{{ i.kind }}</option>{% endif %}
+        {% for k in KINDS %}<option {{ 'selected' if k == i.kind }}>{{ k }}</option>{% endfor %}</select></td>
+      <td>{% if i.kind != 'Imported' %}<select class="ed dir-select" data-t="interactions" data-id="{{ i.id }}" data-f="direction" data-dir="{{ i.direction }}">
+        <option value="" {{ 'selected' if not i.direction }}>— set —</option>
+        {% for key, label in DIRECTIONS.items() %}<option value="{{ key }}" {{ 'selected' if key == i.direction }}>{{ label }}</option>{% endfor %}</select>{% endif %}</td>
+      <td>{% if i.kind == 'Imported' %}{% set lines = i.summary.split('\n') %}
+        <details class="ix-imported"><summary>{{ lines[0] }}</summary><div class="txt small">{{ lines[1:]|join('\n') }}</div></details>
+        {% else %}<textarea class="ed" rows="1" data-t="interactions" data-id="{{ i.id }}" data-f="summary" placeholder="What happened?">{{ i.summary }}</textarea>{% endif %}</td>
+      <td><textarea class="ed" rows="1" data-t="interactions" data-id="{{ i.id }}" data-f="next_steps" placeholder="Next steps…">{{ i.next_steps or '' }}</textarea></td>
+      <td class="ro wrap">{% if other == 'company' %}{{ i.company or '' }}{% else %}{{ i.person or '' }}{% endif %}</td>
+      <td class="ro">
+        <button class="linkbtn ix-del" data-iid="{{ i.id }}" title="Hide this entry (can be restored)">Delete</button>
+        <button class="linkbtn ix-restore" data-iid="{{ i.id }}">Restore</button>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">Nothing logged yet. Click “+ Log call / interaction”.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>

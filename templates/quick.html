@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Quick Log{% endblock %}
+{% block body %}
+<div class="narrow">
+<div class="page-head"><div><h1>Quick Log</h1>
+  <div class="sub">Describe who you met, called, emailed or heard back from. Claude reads it and updates your CRM: new people and
+  companies get added, existing ones get their last contact updated, and every interaction is saved to their history. You can undo anything.</div></div></div>
+
+{% include "_quick_box.html" %}
+
+<div class="card gap-top">
+  <h2>Past logs</h2>
+  {% for r in recent %}
+  <div class="qu-item {{ 'undone' if r.status == 'undone' }}">
+    <div class="qu-head">
+      <span class="small muted">{{ r.created_at[:16] }}</span>
+      {% if r.status == 'undone' %}<span class="pill">Undone {{ r.undone_at[:16] }}</span>
+      {% else %}<button class="btn ghost small" data-undo="{{ r.id }}">Undo</button>{% endif %}
+    </div>
+    <div class="qu-text">“{{ r.text }}”</div>
+    <ul class="qu-changes">{% for c in r.changes %}<li>{{ c }}</li>{% else %}<li class="muted">No changes</li>{% endfor %}</ul>
+  </div>
+  {% else %}<p class="empty">Nothing logged yet.</p>{% endfor %}
+</div>
+</div>
+{% endblock %}

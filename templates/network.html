@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Network{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div><h1>Network</h1><div class="sub"><span id="count">{{ rows|length }}</span> people · click any cell to edit</div></div>
+  <a class="small" href="?archived={{ '0' if show_archived else '1' }}">{{ 'Back to active' if show_archived else 'Show archived' }}</a>
+</div>
+
+<details class="add">
+  <summary>+ Add a person</summary>
+  <form class="add-form" data-create="people">
+    <input name="name" placeholder="Name" required>
+    <select name="company_id"><option value="">— Company (optional) —</option>{% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+    <input name="company_name" placeholder="…or company not in list">
+    <input name="role" placeholder="Role">
+    <input name="how_known" placeholder="How I know them">
+    <input name="email" type="email" placeholder="Email">
+    <input name="phone" placeholder="Phone">
+    <input name="linkedin" placeholder="LinkedIn URL">
+    <button class="btn">Add</button>
+  </form>
+</details>
+
+<div class="toolbar"><input type="search" id="search" placeholder="Search people, companies, notes…"></div>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>How I know them</th><th>Company</th><th>Role</th><th>Email</th><th>Phone</th><th>LinkedIn</th>
+    <th>Last contact</th><th>Follow-up</th><th>Notes</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr data-row>
+    <td class="name"><a href="/network/{{ r.id }}">{{ r.name }}</a></td>
+    <td>{{ edit('people', r, 'how_known', placeholder='—') }}</td>
+    <td>
+      <select class="ed" data-t="people" data-id="{{ r.id }}" data-f="company_id">
+        <option value="">{{ r.company_name or '—' }}</option>
+        {% for c in companies %}<option value="{{ c.id }}" {{ 'selected' if c.id == r.company_id }}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </td>
+    <td>{{ edit('people', r, 'role', placeholder='—') }}</td>
+    <td>{{ edit('people', r, 'email', 'email', '—') }}</td>
+    <td>{{ edit('people', r, 'phone', 'tel', '—') }}</td>
+    <td>{% if r.linkedin %}<a class="small ro-link" href="{{ r.linkedin }}" target="_blank" rel="noopener">Open ↗</a>{% else %}{{ edit('people', r, 'linkedin', 'url', 'paste URL') }}{% endif %}</td>
+    <td class="ro">{{ r.last_contacted or '—' }}</td>
+    <td>{{ edit('people', r, 'follow_up', 'date') }}</td>
+    <td>{{ edit('people', r, 'notes', 'textarea', 'Notes…') }}</td>
+    <td class="ro"><button class="btn ghost small" data-log="{{ r.name }}" data-person="{{ r.id }}" data-company="{{ r.company_id or '' }}">+ Log</button></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="11" class="empty">No people yet. Add someone with “+ Add a person” above, or use Quick Log.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

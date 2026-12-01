@@ -1,0 +1,15 @@
+# ---- Your data: never published ----------------------------------------
+# your CRM database (crm.db) and its backups
+data/
+backups/
+# your own imports, notes and source files
+private/
+# your personal LinkedIn skill (the shareable template is SKILL.template.md)
+.claude/skills/linkedin-job-outreach/SKILL.md
+.claude/settings.local.json
+
+# ---- Generated / system files ------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

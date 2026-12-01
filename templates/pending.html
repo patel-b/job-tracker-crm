@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Pending{% endblock %}
+{% block body %}
+<div class="page-head"><div><h1>Pending</h1>
+  <div class="sub">Every company you've applied to that hasn't gone further yet, longest wait first.
+    Waiting turns amber at the follow-up mark and red the week before it auto-closes.</div></div>
+  <div class="small muted"><span id="count">{{ rows|length }}</span> waiting</div>
+</div>
+<div class="toolbar">
+  <input type="search" id="search" placeholder="Search pending companies…">
+  <form class="rules-inline small muted" id="rules-form">
+    Follow up after <input type="number" name="followup_days" value="{{ fu_days }}" min="1" max="365"> days ·
+    auto-close as Rejected after <input type="number" name="autoclose_days" value="{{ close_days }}" min="1" max="365"> days
+    <button class="btn ghost small">Save</button>
+  </form>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Company</th><th>Role(s)</th><th>Waiting</th><th>Since</th><th>Response</th><th>Follow-up</th><th>Next step</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr data-row>
+    <td class="name"><a href="/companies/{{ r.id }}">{{ r.name }}</a></td>
+    <td class="ro wrap clip">{{ r.roles or '—' }}</td>
+    <td class="ro"><span class="wait {{ 'late' if r.days is not none and r.days >= fu_days }}{{ ' crit' if r.days is not none and r.days >= close_days - 7 }}">{{ r.days if r.days is not none else '—' }} days</span>
+      {% if r.protected %}<div class="small muted">{{ 'in conversation' if r.response == 'In conversation' else 'follow-up planned' }}</div>{% endif %}</td>
+    <td class="ro">{{ r.since or '—' }}</td>
+    <td>{{ edit('companies', r, 'response', 'response') }}</td>
+    <td>{{ edit('companies', r, 'follow_up', 'date') }}</td>
+    <td>{{ edit('companies', r, 'next_step', 'textarea', 'Next step…') }}</td>
+    <td class="ro"><button class="btn ghost small" data-log="{{ r.name }}" data-company="{{ r.id }}">+ Log</button></td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="empty">Nothing pending. Companies show up here once they're marked Applied.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
